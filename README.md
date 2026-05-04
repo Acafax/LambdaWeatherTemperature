@@ -23,3 +23,43 @@ For reliable and isolated testing, the project utilizes **WireMock**.
 Instead of making real HTTP network calls to the Open-Meteo API during test, WireMock simulates the external server. It intercepts the HTTP requests and serves a pre-prepared, stubbed JSON response (`meteoWroclawResponse.json`). This ensures that tests are deterministic, fast, and do not rely on external network connectivity or rate limits.
 
 Furthermore, the test suite verifies input correctness and edge cases. It thoroughly tests the correct logic of distinguishing between cities, handling non-existent city inputs, and the accurate parsing of JSON results into DTOs.
+
+## API Usage
+
+The application is exposed via an AWS Lambda Function URL and acts as a HTTP endpoint.
+
+### Endpoint
+
+`GET https://7mzhhn3ohfww2o3a35i6xtqhpi0cdbye.lambda-url.eu-north-1.on.aws/?city-name=<cityName>`
+
+**Query Parameters:**
+
+| Parameter   | Type     | Required | Description |
+| :---        | :---     | :---     | :---        |
+| `city-name` | `string` | **Yes**  | The name of the city to map and fetch weather for. |
+
+### Example Request (cURL)
+
+```bash
+curl -X GET "https://7mzhhn3ohfww2o3a35i6xtqhpi0cdbye.lambda-url.eu-north-1.on.aws/?city-name=paris"
+```
+
+### Example Response (200 OK)
+
+```json
+{
+  "temperature": 18.5,
+  "category": "Mild"
+}
+```
+
+### Error Handling (400 Bad Request)
+
+If the `city-name` parameter is omitted or empty, the API correctly responds with a validation error message:
+
+```json
+{
+  "error": "Invalid input: Invalid url parameter, correct to '/?city-name='"
+}
+```
+
