@@ -16,9 +16,10 @@ public class Service {
         this.meteoController=meteoController;
     }
 
-    public WeatherResponseDTO getCityTemperature(){
+    public WeatherResponseDTO getCityTemperature(String cityName){
 
-        MeteoAPIRequestDTO meteoDto = meteoController.getTemperature();
+
+        MeteoAPIRequestDTO meteoDto = meteoController.getTemperature(cityName);
 
         Float currentTemperature = meteoDto.current().temperature_2m();
 
