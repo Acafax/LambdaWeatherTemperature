@@ -5,13 +5,16 @@ import org.example.dto.CityLocalizationDTO;
 import org.example.dto.CityLocalizationResponseDTO;
 import org.example.dto.MeteoAPIRequestDTO;
 import org.example.exceptions.CityNotFoundException;
+import org.example.exceptions.CityNotFoundException;
 
 import java.io.IOException;
 import java.net.URI;
 import java.net.URLEncoder;
+import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
@@ -39,13 +42,18 @@ public class OpenMeteoController {
             CityLocalizationDTO cityLocalization = getCityLocalization(cityName);
 
             String urlWithProperLocalization = String.format(Locale.US, baseUrl, cityLocalization.latitude(), cityLocalization.longitude());
-            URI uri = URI.create(urlWithProperLocalization);
-            HttpRequest httpRequest = HttpRequest.newBuilder().uri(uri).build();
 
-            HttpResponse<String> response = client.send(httpRequest, HttpResponse.BodyHandlers.ofString());
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(urlWithProperLocalization))
+                    .GET()
+                    .build();
+
+            HttpResponse<String> response = client.send(request ,HttpResponse.BodyHandlers.ofString());
             return objectMapper.readValue(response.body(), MeteoAPIRequestDTO.class);
-        }catch (IOException | InterruptedException e){
-            throw new RuntimeException("Failed to get weather data");
+
+
+        } catch (IOException |InterruptedException e) {
+            throw new RuntimeException("Failed to get weather data for city: " + cityName, e);
         }
 
     }
@@ -53,8 +61,10 @@ public class OpenMeteoController {
     private CityLocalizationDTO getCityLocalization(String cityName){
         try{
             System.out.println(cityName);
-            URI geocodingUri = URI.create(geocodingBaseUrl + prepareCityNameForUrl(cityName));
-            HttpRequest httpRequest = HttpRequest.newBuilder().uri(geocodingUri).build();
+            HttpRequest httpRequest = HttpRequest.newBuilder()
+                    .uri(URI.create(geocodingBaseUrl + prepareCityNameForUrl(cityName)))
+                    .GET()
+                    .build();
             HttpResponse<String> response = client.send(httpRequest, HttpResponse.BodyHandlers.ofString());
 
             CityLocalizationResponseDTO cityLocalizationResponseDTO = objectMapper.readValue(response.body(), CityLocalizationResponseDTO.class);
