@@ -4,7 +4,8 @@ import com.amazonaws.services.lambda.runtime.Context;
 import com.amazonaws.services.lambda.runtime.RequestHandler;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.example.dto.WeatherResponseDTO;
+import org.example.dto.CityNotFoundHttpResponse;
+import org.example.exceptions.CityNotFoundException;
 
 
 /** The entry point for the AWS Lambda function. Its sole responsibility is orchestration –
@@ -14,7 +15,10 @@ import org.example.dto.WeatherResponseDTO;
  * */
 public class LambdaHandler implements RequestHandler<String, String> {
 
-    private final OpenMeteoController openMeteoController= new OpenMeteoController("https://api.open-meteo.com/v1/forecast?latitude=51.1&longitude=17.0333&current=temperature_2m");
+    private final OpenMeteoController openMeteoController= new OpenMeteoController(
+            "https://api.open-meteo.com/v1/forecast?latitude=%2.2f&longitude=%2.2f&current=temperature_2m",
+            "https://geocoding-api.open-meteo.com/v1/search?name="
+    );
 
     private final Service service = new Service(openMeteoController);
 
@@ -22,9 +26,17 @@ public class LambdaHandler implements RequestHandler<String, String> {
 
     @Override
     public String handleRequest(String input, Context context) {
+        Object responseObject;
+        try{
+            responseObject = service.getCityTemperature(input);
+
+        }catch (CityNotFoundException e){
+            responseObject = new CityNotFoundHttpResponse(e.getMessage());
+        }
+
         try {
-            WeatherResponseDTO cityTemperature = service.getCityTemperature();
-            return objectMapper.writeValueAsString(cityTemperature);
+
+            return objectMapper.writeValueAsString(responseObject);
 
         } catch (JsonProcessingException e) {
             throw new RuntimeException(e);
