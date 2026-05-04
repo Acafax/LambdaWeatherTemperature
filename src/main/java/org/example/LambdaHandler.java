@@ -5,7 +5,6 @@ import com.amazonaws.services.lambda.runtime.RequestHandler;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.example.dto.CityNotFoundHttpResponse;
-import org.example.dto.WeatherResponseDTO;
 import org.example.exceptions.CityNotFoundException;
 
 

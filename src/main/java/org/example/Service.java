@@ -21,7 +21,7 @@ public class Service {
 
         MeteoAPIRequestDTO meteoDto = meteoController.getTemperature(cityName);
 
-        Float currentTemperature = meteoDto.current().temperature_2m();
+        Float currentTemperature = meteoDto.current().temperature2M();
 
         String temperatureCategory = getTemperatureCategory(currentTemperature);
 

@@ -28,7 +28,9 @@ public class OpenMeteoController {
     private final String geocodingBaseUrl;
 
     public OpenMeteoController(String baseUrl, String geocodingBaseUrl){
+        // Open Meteo Uri > https://api.open-meteo.com/v1/forecast?latitude=%2.2f&longitude=%2.2f&current=temperature_2m
         this.baseUrl=baseUrl;
+        //https://geocoding-api.open-meteo.com/v1/search?name=
         this.geocodingBaseUrl= geocodingBaseUrl;
     }
 
@@ -36,24 +38,12 @@ public class OpenMeteoController {
         try{
             CityLocalizationDTO cityLocalization = getCityLocalization(cityName);
 
-            // latitude=51.1&longitude=17.0333&current=temperature_2m
-            // Open Meteo Uri > https://api.open-meteo.com/v1/forecast?latitude=%2.2f&longitude=%2.2f&current=temperature_2m
             String urlWithProperLocalization = String.format(Locale.US, baseUrl, cityLocalization.latitude(), cityLocalization.longitude());
-
             URI uri = URI.create(urlWithProperLocalization);
-
-            System.out.println(cityLocalization.latitude());
-            System.out.println(cityLocalization.longitude());
-
-            System.out.println(uri);
-
             HttpRequest httpRequest = HttpRequest.newBuilder().uri(uri).build();
 
             HttpResponse<String> response = client.send(httpRequest, HttpResponse.BodyHandlers.ofString());
-
             return objectMapper.readValue(response.body(), MeteoAPIRequestDTO.class);
-
-
         }catch (IOException | InterruptedException e){
             throw new RuntimeException("Failed to get weather data");
         }
@@ -62,6 +52,7 @@ public class OpenMeteoController {
 
     private CityLocalizationDTO getCityLocalization(String cityName){
         try{
+            System.out.println(cityName);
             URI geocodingUri = URI.create(geocodingBaseUrl + prepareCityNameForUrl(cityName));
             HttpRequest httpRequest = HttpRequest.newBuilder().uri(geocodingUri).build();
             HttpResponse<String> response = client.send(httpRequest, HttpResponse.BodyHandlers.ofString());
