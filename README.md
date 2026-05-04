@@ -63,3 +63,11 @@ If the `city-name` parameter is omitted or empty, the API correctly responds wit
 }
 ```
 
+### Task 4
+
+The current design follows the Single Responsibility Principle by separating the application flow (LambdaHandler), business logic (Service), and external API communication (OpenMeteoController).
+This modularity provides a solid foundation for changes. However, the design currently limits seamless provider switching because the Service class is strongly coupled to the concrete OpenMeteoController implementation.
+Adding a new provider like OpenWeather would require modifying the inner code of the Service class, which violates the Open-Closed Principle.
+
+If I had more time, I would create interface (WeatherClient) with a single method 'getTemperature(cityName)' , which specific weather controllers would implement.
+I would also introduce a common domain-level Data Object mapping, and add more weather details in the response, such as humidity or probability of precipitation.
